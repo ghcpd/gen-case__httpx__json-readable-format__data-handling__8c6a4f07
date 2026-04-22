@@ -166,13 +166,13 @@ def request(
     if follow_redirects is None:
         follow_redirects = normalized_method in SAFE_REDIRECT_METHODS
 
-    # Pre-serialize JSON body with RFC 8259 compliant formatting to
+    # Pre-serialize JSON body with compact RFC 8259 compliant formatting to
     # ensure consistent encoding and surface serialization errors before
     # opening a client connection.
     if json is not None:
         try:
             json_body = _json_dumps(
-                json, ensure_ascii=False, separators=(", ", ": "),
+                json, ensure_ascii=False, separators=(",", ":"),
                 allow_nan=False,
             ).encode("utf-8")
         except (TypeError, ValueError) as exc:
@@ -248,11 +248,11 @@ def stream(
     if follow_redirects is None:
         follow_redirects = normalized_method in SAFE_REDIRECT_METHODS
 
-    # Pre-serialize JSON body with RFC 8259 compliant formatting.
+    # Pre-serialize JSON body with compact RFC 8259 compliant formatting.
     if json is not None:
         try:
             json_body = _json_dumps(
-                json, ensure_ascii=False, separators=(", ", ": "),
+                json, ensure_ascii=False, separators=(",", ":"),
                 allow_nan=False,
             ).encode("utf-8")
         except (TypeError, ValueError) as exc:
