@@ -175,7 +175,7 @@ def encode_html(html: str) -> tuple[dict[str, str], ByteStream]:
 
 def encode_json(json: Any) -> tuple[dict[str, str], ByteStream]:
     body = json_dumps(
-        json, ensure_ascii=False, separators=(", ", ": "), allow_nan=False
+        json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
     ).encode("utf-8")
     content_length = str(len(body))
     content_type = "application/json"
