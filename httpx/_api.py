@@ -172,7 +172,7 @@ def request(
     if json is not None:
         try:
             json_body = _json_dumps(
-                json, ensure_ascii=False, separators=(", ", ": "),
+                json, ensure_ascii=False, separators=(",", ":"),
                 allow_nan=False,
             ).encode("utf-8")
         except (TypeError, ValueError) as exc:
@@ -252,7 +252,7 @@ def stream(
     if json is not None:
         try:
             json_body = _json_dumps(
-                json, ensure_ascii=False, separators=(", ", ": "),
+                json, ensure_ascii=False, separators=(",", ":"),
                 allow_nan=False,
             ).encode("utf-8")
         except (TypeError, ValueError) as exc:
