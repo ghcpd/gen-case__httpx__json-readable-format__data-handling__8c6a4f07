@@ -1,0 +1,1115 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `ae7ae50b-6048-4531-8804-61981dfe539f`  
+> - **Started:** 4/22/2026, 5:27:02 AM  
+> - **Duration:** 56s  
+> - **Exported:** 4/22/2026, 5:27:59 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_79ccd853.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 7s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_79ccd853.txt.**
+
+/tmp/prompt_79ccd853.txt
+
+<details>
+<summary>63 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: encode/httpx
+7. - Local repo: /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo  (read & edit files here)
+8. - Docker container: bugbash-e2922d82  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. ## JSON request bodies have changed formatting after upgrade
+12. 
+13. I recently upgraded httpx to the latest version and noticed that my API integration tests started failing. After some investigation, it seems like the JSON payloads being sent in POST requests now have a different format than before.
+14. 
+15. Specifically, the JSON bodies seem to have extra whitespace in them that wasn't there before. My backend service does a byte-level comparison of incoming payloads for idempotency detection (it hashes the request body), and those hashes are now all different, causing requests to be treated as new instead of duplicates.
+16. 
+17. I also have some snapshot tests that compare the raw bytes of outgoing requests and those are all broken now. The content length seems to have changed too, which makes sense if there's extra whitespace being added.
+18. 
+19. I'm using httpx to send JSON payloads to a webhook service:
+20. 
+21. ```python
+22. import httpx
+23. 
+24. response = httpx.post("https://my-api.example.com/webhook", json={"event": "user_signup", "user_id": 42})
+25. ```
+26. 
+27. The request body used to be nice and compact but now it seems like it's being formatted differently. This is causing issues because:
+28. 
+29. 1. My idempotency key generation (based on body hash) is broken
+30. 2. The Content-Length header values have changed
+31. 3. Some strict API endpoints that validate exact payload format are rejecting requests
+32. 
+33. I'm running Python 3.11 on Ubuntu 22.04. I haven't changed any of my dependencies other than bumping httpx. Could this be related to a Python version change somehow? Or maybe a dependency like httpcore changed something about how it handles request bodies?
+34. 
+35. This is pretty urgent for us since it's affecting production traffic. Any help would be appreciated!
+36. 
+37. ## Setup (if needed)
+38. ```bash
+39. docker exec bugbash-e2922d82 bash -c "cd /repo && pip install -e '.[brotli,zstd]' && pip install trio trustme uvicorn"
+40. ```
+41. 
+42. ## Testing
+43. Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo are immediately visible
+44. in the container. No sync step is needed.
+45. ```bash
+46. docker exec bugbash-e2922d82 bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_async_auth_reads_response_body[asyncio] tests/client/test_auth.py::test_async_auth_reads_response_body[trio] tests/client/test_auth.py::test_sync_auth_reads_response_body tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_main.py::test_post tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+47. ```
+48. 
+49. ## Workflow
+50. 1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo.
+51.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+52. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+53. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo.
+54. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+55.    docker exec bugbash-e2922d82 bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_async_auth_reads_response_body[asyncio] tests/client/test_auth.py::test_async_auth_reads_response_body[trio] tests/client/test_auth.py::test_sync_auth_reads_response_body tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_main.py::test_post tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+56. 5. **Iterate** until all tests pass.
+57. 6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo && git diff` to output the final patch.
+58. 
+59. IMPORTANT:
+60. - Only modify files necessary to fix the bug.
+61. - Do NOT refactor or change unrelated code.
+62. - Ensure ALL existing tests still pass.
+63.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue and I’m tracing the JSON encoding path in the library now. Next I’m narrowing to where request bodies are serialized so I can patch the formatting change at the source.
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "json.dumps|dumps\\(|json=",
+  "path": "/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>24 lines</summary>
+
+```
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:from json import dumps as _json_dumps
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:            json_body = _json_dumps(
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:            json_body = _json_dumps(
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:        json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:        json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:        json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_models.py:                json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_client.py:            json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_main.py:                text = json.dumps(data, indent=4)
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_main.py:                json=json,
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py:from json import dumps as json_dumps
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py:    body = json_dumps(
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 15s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py.**
+
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py
+
+<details>
+<summary>241 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import inspect
+4. import warnings
+5. from json import dumps as json_dumps
+6. from typing import (
+7.     Any,
+8.     AsyncIterable,
+9.     AsyncIterator,
+10.     Iterable,
+11.     Iterator,
+12.     Mapping,
+13. )
+14. from urllib.parse import urlencode
+15. 
+16. from ._exceptions import StreamClosed, StreamConsumed
+17. from ._multipart import MultipartStream
+18. from ._types import (
+19.     AsyncByteStream,
+20.     RequestContent,
+21.     RequestData,
+22.     RequestFiles,
+23.     ResponseContent,
+24.     SyncByteStream,
+25. )
+26. from ._utils import peek_filelike_length, primitive_value_to_str
+27. 
+28. __all__ = ["ByteStream"]
+29. 
+30. 
+31. class ByteStream(AsyncByteStream, SyncByteStream):
+32.     def __init__(self, stream: bytes) -> None:
+33.         self._stream = stream
+34. 
+35.     def __iter__(self) -> Iterator[bytes]:
+36.         yield self._stream
+37. 
+38.     async def __aiter__(self) -> AsyncIterator[bytes]:
+39.         yield self._stream
+40. 
+41. 
+42. class IteratorByteStream(SyncByteStream):
+43.     CHUNK_SIZE = 65_536
+44. 
+45.     def __init__(self, stream: Iterable[bytes]) -> None:
+46.         self._stream = stream
+47.         self._is_stream_consumed = False
+48.         self._is_generator = inspect.isgenerator(stream)
+49. 
+50.     def __iter__(self) -> Iterator[bytes]:
+51.         if self._is_stream_consumed and self._is_generator:
+52.             raise StreamConsumed()
+53. 
+54.         self._is_stream_consumed = True
+55.         if hasattr(self._stream, "read"):
+56.             # File-like interfaces should use 'read' directly.
+57.             chunk = self._stream.read(self.CHUNK_SIZE)
+58.             while chunk:
+59.                 yield chunk
+60.                 chunk = self._stream.read(self.CHUNK_SIZE)
+61.         else:
+62.             # Otherwise iterate.
+63.             for part in self._stream:
+64.                 yield part
+65. 
+66. 
+67. class AsyncIteratorByteStream(AsyncByteStream):
+68.     CHUNK_SIZE = 65_536
+69. 
+70.     def __init__(self, stream: AsyncIterable[bytes]) -> None:
+71.         self._stream = stream
+72.         self._is_stream_consumed = False
+73.         self._is_generator = inspect.isasyncgen(stream)
+74. 
+75.     async def __aiter__(self) -> AsyncIterator[bytes]:
+76.         if self._is_stream_consumed and self._is_generator:
+77.             raise StreamConsumed()
+78. 
+79.         self._is_stream_consumed = True
+80.         if hasattr(self._stream, "aread"):
+81.             # File-like interfaces should use 'aread' directly.
+82.             chunk = await self._stream.aread(self.CHUNK_SIZE)
+83.             while chunk:
+84.                 yield chunk
+85.                 chunk = await self._stream.aread(self.CHUNK_SIZE)
+86.         else:
+87.             # Otherwise iterate.
+88.             async for part in self._stream:
+89.                 yield part
+90. 
+91. 
+92. class UnattachedStream(AsyncByteStream, SyncByteStream):
+93.     """
+94.     If a request or response is serialized using pickle, then it is no longer
+95.     attached to a stream for I/O purposes. Any stream operations should result
+96.     in `httpx.StreamClosed`.
+97.     """
+98. 
+99.     def __iter__(self) -> Iterator[bytes]:
+100.         raise StreamClosed()
+101. 
+102.     async def __aiter__(self) -> AsyncIterator[bytes]:
+103.         raise StreamClosed()
+104.         yield b""  # pragma: no cover
+105. 
+106. 
+107. def encode_content(
+108.     content: str | bytes | Iterable[bytes] | AsyncIterable[bytes],
+109. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+110.     if isinstance(content, (bytes, str)):
+111.         body = content.encode("utf-8") if isinstance(content, str) else content
+112.         content_length = len(body)
+113.         headers = {"Content-Length": str(content_length)} if body else {}
+114.         return headers, ByteStream(body)
+115. 
+116.     elif isinstance(content, Iterable) and not isinstance(content, dict):
+117.         # `not isinstance(content, dict)` is a bit oddly specific, but it
+118.         # catches a case that's easy for users to make in error, and would
+119.         # otherwise pass through here, like any other bytes-iterable,
+120.         # because `dict` happens to be iterable. See issue #2491.
+121.         content_length_or_none = peek_filelike_length(content)
+122. 
+123.         if content_length_or_none is None:
+124.             headers = {"Transfer-Encoding": "chunked"}
+125.         else:
+126.             headers = {"Content-Length": str(content_length_or_none)}
+127.         return headers, IteratorByteStream(content)  # type: ignore
+128. 
+129.     elif isinstance(content, AsyncIterable):
+130.         headers = {"Transfer-Encoding": "chunked"}
+131.         return headers, AsyncIteratorByteStream(content)
+132. 
+133.     raise TypeError(f"Unexpected type for 'content', {type(content)!r}")
+134. 
+135. 
+136. def encode_urlencoded_data(
+137.     data: RequestData,
+138. ) -> tuple[dict[str, str], ByteStream]:
+139.     plain_data = []
+140.     for key, value in data.items():
+141.         if isinstance(value, (list, tuple)):
+142.             plain_data.extend([(key, primitive_value_to_str(item)) for item in value])
+143.         else:
+144.             plain_data.append((key, primitive_value_to_str(value)))
+145.     body = urlencode(plain_data, doseq=True).encode("utf-8")
+146.     content_length = str(len(body))
+147.     content_type = "application/x-www-form-urlencoded"
+148.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+149.     return headers, ByteStream(body)
+150. 
+151. 
+152. def encode_multipart_data(
+153.     data: RequestData, files: RequestFiles, boundary: bytes | None
+154. ) -> tuple[dict[str, str], MultipartStream]:
+155.     multipart = MultipartStream(data=data, files=files, boundary=boundary)
+156.     headers = multipart.get_headers()
+157.     return headers, multipart
+158. 
+159. 
+160. def encode_text(text: str) -> tuple[dict[str, str], ByteStream]:
+161.     body = text.encode("utf-8")
+162.     content_length = str(len(body))
+163.     content_type = "text/plain; charset=utf-8"
+164.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+165.     return headers, ByteStream(body)
+166. 
+167. 
+168. def encode_html(html: str) -> tuple[dict[str, str], ByteStream]:
+169.     body = html.encode("utf-8")
+170.     content_length = str(len(body))
+171.     content_type = "text/html; charset=utf-8"
+172.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+173.     return headers, ByteStream(body)
+174. 
+175. 
+176. def encode_json(json: Any) -> tuple[dict[str, str], ByteStream]:
+177.     body = json_dumps(
+178.         json, ensure_ascii=False, separators=(", ", ": "), allow_nan=False
+179.     ).encode("utf-8")
+180.     content_length = str(len(body))
+181.     content_type = "application/json"
+182.     headers = {"Content-Length": content_length, "Content-Type": content_type}
+183.     return headers, ByteStream(body)
+184. 
+185. 
+186. def encode_request(
+187.     content: RequestContent | None = None,
+188.     data: RequestData | None = None,
+189.     files: RequestFiles | None = None,
+190.     json: Any | None = None,
+191.     boundary: bytes | None = None,
+192. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+193.     """
+194.     Handles encoding the given `content`, `data`, `files`, and `json`,
+195.     returning a two-tuple of (<headers>, <stream>).
+196.     """
+197.     if data is not None and not isinstance(data, Mapping):
+198.         # We prefer to separate `content=<bytes|str|byte iterator|bytes aiterator>`
+199.         # for raw request content, and `data=<form data>` for url encoded or
+200.         # multipart form content.
+201.         #
+202.         # However for compat with requests, we *do* still support
+203.         # `data=<bytes...>` usages. We deal with that case here, treating it
+204.         # as if `content=<...>` had been supplied instead.
+205.         message = "Use 'content=<...>' to upload raw bytes/text content."
+206.         warnings.warn(message, DeprecationWarning, stacklevel=2)
+207.         return encode_content(data)
+208. 
+209.     if content is not None:
+210.         return encode_content(content)
+211.     elif files:
+212.         return encode_multipart_data(data or {}, files, boundary)
+213.     elif data:
+214.         return encode_urlencoded_data(data)
+215.     elif json is not None:
+216.         return encode_json(json)
+217. 
+218.     return {}, ByteStream(b"")
+219. 
+220. 
+221. def encode_response(
+222.     content: ResponseContent | None = None,
+223.     text: str | None = None,
+224.     html: str | None = None,
+225.     json: Any | None = None,
+226. ) -> tuple[dict[str, str], SyncByteStream | AsyncByteStream]:
+227.     """
+228.     Handles encoding the given `content`, returning a two-tuple of
+229.     (<headers>, <stream>).
+230.     """
+231.     if content is not None:
+232.         return encode_content(content)
+233.     elif text is not None:
+234.         return encode_text(text)
+235.     elif html is not None:
+236.         return encode_html(html)
+237.     elif json is not None:
+238.         return encode_json(json)
+239. 
+240.     return {}, ByteStream(b"")
+241.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `bash`
+
+**Check worktree status**
+
+$ cd /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo && git --no-pager status --short
+
+```
+?? final_prompt.txt
+<exited with exit code 0>
+```
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### 💬 Copilot
+
+I found the likely regression point: request JSON is being serialized with explicit spaces after commas and colons. I’m checking whether that same formatting is used anywhere else before patching it back to compact output.
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "separators=\\(|separators\\s*=\\s*\\(\", \",\\s*\": \"\\)|ensure_ascii=False",
+  "path": "/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py:        json, ensure_ascii=False, separators=(", ", ": "), allow_nan=False
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:                json, ensure_ascii=False, separators=(", ", ": "),
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:                json, ensure_ascii=False, separators=(", ", ": "),
+```
+
+
+---
+
+<sub>⏱️ 24s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py.**
+
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py (lines 1-220)
+
+<details>
+<summary>220 lines</summary>
+
+````
+1. from __future__ import annotations
+2. 
+3. import re
+4. import typing
+5. import warnings
+6. from contextlib import contextmanager
+7. from json import dumps as _json_dumps
+8. 
+9. from ._client import Client, SAFE_REDIRECT_METHODS
+10. from ._config import DEFAULT_TIMEOUT_CONFIG
+11. from ._models import Response
+12. from ._types import (
+13.     AuthTypes,
+14.     CookieTypes,
+15.     HeaderTypes,
+16.     ProxyTypes,
+17.     QueryParamTypes,
+18.     RequestContent,
+19.     RequestData,
+20.     RequestFiles,
+21.     TimeoutTypes,
+22. )
+23. from ._urls import URL
+24. 
+25. if typing.TYPE_CHECKING:
+26.     import ssl  # pragma: no cover
+27. 
+28. 
+29. __all__ = [
+30.     "delete",
+31.     "get",
+32.     "head",
+33.     "options",
+34.     "patch",
+35.     "post",
+36.     "put",
+37.     "request",
+38.     "stream",
+39. ]
+40. 
+41. 
+42. # Standard HTTP methods as defined in RFC 9110.
+43. _STANDARD_METHODS = frozenset(
+44.     {"GET", "HEAD", "POST", "PUT", "DELETE", "CONNECT", "OPTIONS", "TRACE", "PATCH"}
+45. )
+46. 
+47. # RFC 9110 Section 5.6.2 - HTTP method token syntax.
+48. # token = 1*tchar
+49. # tchar = "!" / "#" / "$" / "%" / "&" / "'" / "*" / "+" / "-" / "." /
+50. #          "^" / "_" / "`" / "|" / "~" / DIGIT / ALPHA
+51. _METHOD_TOKEN_RE = re.compile(r"^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$")
+52. 
+53. 
+54. def _normalize_method(method: str) -> str:
+55.     """
+56.     Normalize an HTTP method string to uppercase form and validate
+57.     that it conforms to RFC 9110 token syntax.
+58. 
+59.     Raises ``TypeError`` for non-string method values.
+60.     Raises ``ValueError`` for empty or syntactically invalid method strings.
+61.     """
+62.     if not isinstance(method, str):
+63.         raise TypeError(
+64.             f"Invalid HTTP method: {method!r}."
+65.             f" Expected a string, got {type(method).__name__}."
+66.         )
+67.     if not method:
+68.         raise ValueError(
+69.             "Invalid HTTP method: method must be a non-empty string."
+70.         )
+71.     if not _METHOD_TOKEN_RE.match(method):
+72.         raise ValueError(
+73.             f"Invalid HTTP method: {method!r}."
+74.             " Method must conform to RFC 9110 token syntax."
+75.         )
+76.     normalized = method.upper()
+77.     if normalized not in _STANDARD_METHODS:
+78.         warnings.warn(
+79.             f"Non-standard HTTP method {method!r}."
+80.             " Standard methods defined in RFC 9110 are: "
+81.             + ", ".join(sorted(_STANDARD_METHODS))
+82.             + ".",
+83.             stacklevel=3,
+84.         )
+85.     return normalized
+86. 
+87. 
+88. def request(
+89.     method: str,
+90.     url: URL | str,
+91.     *,
+92.     params: QueryParamTypes | None = None,
+93.     content: RequestContent | None = None,
+94.     data: RequestData | None = None,
+95.     files: RequestFiles | None = None,
+96.     json: typing.Any | None = None,
+97.     headers: HeaderTypes | None = None,
+98.     cookies: CookieTypes | None = None,
+99.     auth: AuthTypes | None = None,
+100.     proxy: ProxyTypes | None = None,
+101.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+102.     follow_redirects: bool | None = None,
+103.     verify: ssl.SSLContext | str | bool = True,
+104.     trust_env: bool = True,
+105.     default_encoding: str | typing.Callable[[bytes], str] = "utf-8",
+106.     event_hooks: typing.Mapping[str, list[typing.Callable[..., typing.Any]]] | None = None,
+107.     base_url: URL | str = "",
+108. ) -> Response:
+109.     """
+110.     Sends an HTTP request.
+111. 
+112.     **Parameters:**
+113. 
+114.     * **method** - HTTP method for the new `Request` object: `GET`, `OPTIONS`,
+115.     `HEAD`, `POST`, `PUT`, `PATCH`, or `DELETE`.
+116.     * **url** - URL for the new `Request` object.
+117.     * **params** - *(optional)* Query parameters to include in the URL, as a
+118.     string, dictionary, or sequence of two-tuples.
+119.     * **content** - *(optional)* Binary content to include in the body of the
+120.     request, as bytes or a byte iterator.
+121.     * **data** - *(optional)* Form data to include in the body of the request,
+122.     as a dictionary.
+123.     * **files** - *(optional)* A dictionary of upload files to include in the
+124.     body of the request.
+125.     * **json** - *(optional)* A JSON serializable object to include in the body
+126.     of the request.
+127.     * **headers** - *(optional)* Dictionary of HTTP headers to include in the
+128.     request.
+129.     * **cookies** - *(optional)* Dictionary of Cookie items to include in the
+130.     request.
+131.     * **auth** - *(optional)* An authentication class to use when sending the
+132.     request.
+133.     * **proxy** - *(optional)* A proxy URL where all the traffic should be routed.
+134.     * **timeout** - *(optional)* The timeout configuration to use when sending
+135.     the request.
+136.     * **follow_redirects** - *(optional)* Enables or disables HTTP redirects.
+137.     When ``None`` (the default), safe methods (GET, HEAD) automatically follow
+138.     redirects while other methods do not.
+139.     * **verify** - *(optional)* Either `True` to use an SSL context with the
+140.     default CA bundle, `False` to disable verification, or an instance of
+141.     `ssl.SSLContext` to use a custom context.
+142.     * **trust_env** - *(optional)* Enables or disables usage of environment
+143.     variables for configuration.
+144.     * **default_encoding** - *(optional)* The default encoding to use for
+145.     decoding response text, if no charset information is included in a
+146.     response Content-Type header. Set to a callable for automatic character
+147.     set detection. Default: "utf-8".
+148.     * **event_hooks** - *(optional)* A mapping of event hooks to register on
+149.     the client. Keys should be ``"request"`` and/or ``"response"``, with
+150.     values being lists of callable hooks.
+151.     * **base_url** - *(optional)* A URL to use as the base when building
+152.     the request URL.
+153. 
+154.     **Returns:** `Response`
+155. 
+156.     Usage:
+157. 
+158.     ```
+159.     >>> import httpx
+160.     >>> response = httpx.request('GET', 'https://httpbin.org/get')
+161.     >>> response
+162.     <Response [200 OK]>
+163.     ```
+164.     """
+165.     normalized_method = _normalize_method(method)
+166.     if follow_redirects is None:
+167.         follow_redirects = normalized_method in SAFE_REDIRECT_METHODS
+168. 
+169.     # Pre-serialize JSON body with RFC 8259 compliant formatting to
+170.     # ensure consistent encoding and surface serialization errors before
+171.     # opening a client connection.
+172.     if json is not None:
+173.         try:
+174.             json_body = _json_dumps(
+175.                 json, ensure_ascii=False, separators=(", ", ": "),
+176.                 allow_nan=False,
+177.             ).encode("utf-8")
+178.         except (TypeError, ValueError) as exc:
+179.             raise TypeError(
+180.                 f"The 'json' argument is not JSON serializable: {exc}"
+181.             ) from exc
+182.         content = json_body
+183.         if headers is None:
+184.             headers = {"Content-Type": "application/json"}
+185.         elif isinstance(headers, dict):
+186.             header_keys_lower = {k.lower() for k in headers}
+187.             if "content-type" not in header_keys_lower:
+188.                 headers = {**headers, "Content-Type": "application/json"}
+189.         json = None
+190. 
+191.     with Client(
+192.         proxy=proxy,
+193.         verify=verify,
+194.         timeout=timeout,
+195.         trust_env=trust_env,
+196.         default_encoding=default_encoding,
+197.         event_hooks=event_hooks,
+198.         base_url=base_url,
+199.     ) as client:
+200.         return client.request(
+201.             method=normalized_method,
+202.             url=url,
+203.             content=content,
+204.             data=data,
+205.             files=files,
+206.             json=json,
+207.             params=params,
+208.             headers=headers,
+209.             cookies=cookies,
+210.             auth=auth,
+211.             follow_redirects=follow_redirects,
+212.         )
+213. 
+214. 
+215. @contextmanager
+216. def stream(
+217.     method: str,
+218.     url: URL | str,
+219.     *,
+220.     params: QueryParamTypes | None = None,
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 26s</sub>
+
+### ✅ `bash`
+
+**Run focused baseline tests**
+
+$ cd /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo && docker exec bugbash-e2922d82 bash -lc "cd /repo && python3 -m pytest tests/models/test_requests.py::test_json_encoded_data tests/test_content.py::test_separators_for_compact_json -xvs"
+
+<details>
+<summary>27 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 2 items
+
+tests/models/test_requests.py::test_json_encoded_data FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_json_encoded_data ____________________________
+
+    def test_json_encoded_data():
+        request = httpx.Request("POST", "http://example.org", json={"test": 123})
+        request.read()
+    
+        assert request.headers["Content-Type"] == "application/json"
+>       assert request.content == b'{"test":123}'
+E       assert b'{"test": 123}' == b'{"test":123}'
+E         
+E         At index 8 diff: b' ' != b'1'
+E         
+E         Full diff:
+E         - (b'{"test":123}')
+E         + (b'{"test": 123}')
+E         ?            +
+
+tests/models/test_requests.py:65: AssertionError
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.18s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### 💬 Copilot
+
+The failure is reproducible and matches the report exactly: JSON bodies now include a space after `:`. There are two serialization paths to fix so top-level helpers and normal request building stay consistent.
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py.**
+
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py (lines 220-360)
+
+<details>
+<summary>141 lines</summary>
+
+```
+220.     params: QueryParamTypes | None = None,
+221.     content: RequestContent | None = None,
+222.     data: RequestData | None = None,
+223.     files: RequestFiles | None = None,
+224.     json: typing.Any | None = None,
+225.     headers: HeaderTypes | None = None,
+226.     cookies: CookieTypes | None = None,
+227.     auth: AuthTypes | None = None,
+228.     proxy: ProxyTypes | None = None,
+229.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+230.     follow_redirects: bool | None = None,
+231.     verify: ssl.SSLContext | str | bool = True,
+232.     trust_env: bool = True,
+233.     default_encoding: str | typing.Callable[[bytes], str] = "utf-8",
+234.     event_hooks: typing.Mapping[str, list[typing.Callable[..., typing.Any]]] | None = None,
+235.     base_url: URL | str = "",
+236. ) -> typing.Iterator[Response]:
+237.     """
+238.     Alternative to `httpx.request()` that streams the response body
+239.     instead of loading it into memory at once.
+240. 
+241.     **Parameters**: See `httpx.request`.
+242. 
+243.     See also: [Streaming Responses][0]
+244. 
+245.     [0]: /quickstart#streaming-responses
+246.     """
+247.     normalized_method = _normalize_method(method)
+248.     if follow_redirects is None:
+249.         follow_redirects = normalized_method in SAFE_REDIRECT_METHODS
+250. 
+251.     # Pre-serialize JSON body with RFC 8259 compliant formatting.
+252.     if json is not None:
+253.         try:
+254.             json_body = _json_dumps(
+255.                 json, ensure_ascii=False, separators=(", ", ": "),
+256.                 allow_nan=False,
+257.             ).encode("utf-8")
+258.         except (TypeError, ValueError) as exc:
+259.             raise TypeError(
+260.                 f"The 'json' argument is not JSON serializable: {exc}"
+261.             ) from exc
+262.         content = json_body
+263.         if headers is None:
+264.             headers = {"Content-Type": "application/json"}
+265.         elif isinstance(headers, dict):
+266.             header_keys_lower = {k.lower() for k in headers}
+267.             if "content-type" not in header_keys_lower:
+268.                 headers = {**headers, "Content-Type": "application/json"}
+269.         json = None
+270. 
+271.     with Client(
+272.         proxy=proxy,
+273.         verify=verify,
+274.         timeout=timeout,
+275.         trust_env=trust_env,
+276.         default_encoding=default_encoding,
+277.         event_hooks=event_hooks,
+278.         base_url=base_url,
+279.     ) as client:
+280.         with client.stream(
+281.             method=normalized_method,
+282.             url=url,
+283.             content=content,
+284.             data=data,
+285.             files=files,
+286.             json=json,
+287.             params=params,
+288.             headers=headers,
+289.             cookies=cookies,
+290.             auth=auth,
+291.             follow_redirects=follow_redirects,
+292.         ) as response:
+293.             yield response
+294. 
+295. 
+296. def get(
+297.     url: URL | str,
+298.     *,
+299.     params: QueryParamTypes | None = None,
+300.     headers: HeaderTypes | None = None,
+301.     cookies: CookieTypes | None = None,
+302.     auth: AuthTypes | None = None,
+303.     proxy: ProxyTypes | None = None,
+304.     follow_redirects: bool | None = None,
+305.     verify: ssl.SSLContext | str | bool = True,
+306.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+307.     trust_env: bool = True,
+308.     default_encoding: str | typing.Callable[[bytes], str] = "utf-8",
+309.     base_url: URL | str = "",
+310. ) -> Response:
+311.     """
+312.     Sends a `GET` request.
+313. 
+314.     **Parameters**: See `httpx.request`.
+315. 
+316.     Note that the `data`, `files`, `json` and `content` parameters are not available
+317.     on this function, as `GET` requests should not include a request body.
+318.     """
+319.     return request(
+320.         "GET",
+321.         url,
+322.         params=params,
+323.         headers=headers,
+324.         cookies=cookies,
+325.         auth=auth,
+326.         proxy=proxy,
+327.         follow_redirects=follow_redirects,
+328.         verify=verify,
+329.         timeout=timeout,
+330.         trust_env=trust_env,
+331.         default_encoding=default_encoding,
+332.         base_url=base_url,
+333.     )
+334. 
+335. 
+336. def options(
+337.     url: URL | str,
+338.     *,
+339.     params: QueryParamTypes | None = None,
+340.     headers: HeaderTypes | None = None,
+341.     cookies: CookieTypes | None = None,
+342.     auth: AuthTypes | None = None,
+343.     proxy: ProxyTypes | None = None,
+344.     follow_redirects: bool | None = None,
+345.     verify: ssl.SSLContext | str | bool = True,
+346.     timeout: TimeoutTypes = DEFAULT_TIMEOUT_CONFIG,
+347.     trust_env: bool = True,
+348.     default_encoding: str | typing.Callable[[bytes], str] = "utf-8",
+349.     base_url: URL | str = "",
+350. ) -> Response:
+351.     """
+352.     Sends an `OPTIONS` request.
+353. 
+354.     **Parameters**: See `httpx.request`.
+355. 
+356.     Note that the `data`, `files`, `json` and `content` parameters are not available
+357.     on this function, as `OPTIONS` requests should not include a request body.
+358.     """
+359.     return request(
+360.         "OPTIONS",
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 31s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "separators=\\(\", \",\\s*\": \"\\)",
+  "path": "/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx",
+  "output_mode": "content",
+  "n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py:        json, ensure_ascii=False, separators=(", ", ": "), allow_nan=False
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:                json, ensure_ascii=False, separators=(", ", ": "),
+/tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py:                json, ensure_ascii=False, separators=(", ", ": "),
+```
+
+
+---
+
+<sub>⏱️ 38s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py\n@@\n-    body = json_dumps(\n-        json, ensure_ascii=False, separators=(\", \", \": \"), allow_nan=False\n-    ).encode(\"utf-8\")\n+    body = json_dumps(\n+        json, ensure_ascii=False, separators=(\",\", \":\"), allow_nan=False\n+    ).encode(\"utf-8\")\n*** Update File: /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py\n@@\n-            json_body = _json_dumps(\n-                json, ensure_ascii=False, separators=(\", \", \": \"),\n-                allow_nan=False,\n-            ).encode(\"utf-8\")\n+            json_body = _json_dumps(\n+                json, ensure_ascii=False, separators=(\",\", \":\"),\n+                allow_nan=False,\n+            ).encode(\"utf-8\")\n@@\n-            json_body = _json_dumps(\n-                json, ensure_ascii=False, separators=(\", \", \": \"),\n-                allow_nan=False,\n-            ).encode(\"utf-8\")\n+            json_body = _json_dumps(\n+                json, ensure_ascii=False, separators=(\",\", \":\"),\n+                allow_nan=False,\n+            ).encode(\"utf-8\")\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 2 file(s): /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_content.py, /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo/httpx/_api.py
+```
+
+
+---
+
+<sub>⏱️ 44s</sub>
+
+### 💬 Copilot
+
+The patch is in. I’ve restored compact separators in every request JSON serialization path, and I’m running the required containerized test set now.
+
+---
+
+<sub>⏱️ 46s</sub>
+
+### ✅ `bash`
+
+**Run required pytest subset in container**
+
+$ cd /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo && docker exec bugbash-e2922d82 bash -lc "cd /repo && python3 -m pytest tests/client/test_auth.py::test_async_auth_reads_response_body[asyncio] tests/client/test_auth.py::test_async_auth_reads_response_body[trio] tests/client/test_auth.py::test_sync_auth_reads_response_body tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_main.py::test_post tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+
+<details>
+<summary>25 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.9.25, pytest-8.4.1, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.12.1
+collecting ... collected 12 items
+
+tests/client/test_auth.py::test_async_auth_reads_response_body[asyncio] PASSED
+tests/client/test_auth.py::test_async_auth_reads_response_body[trio] PASSED
+tests/client/test_auth.py::test_sync_auth_reads_response_body PASSED
+tests/models/test_requests.py::test_headers PASSED
+tests/models/test_requests.py::test_json_encoded_data PASSED
+tests/models/test_requests.py::test_request_picklable PASSED
+tests/models/test_responses.py::test_response_json PASSED
+tests/test_content.py::test_json_content[asyncio] PASSED
+tests/test_content.py::test_json_content[trio] PASSED
+tests/test_content.py::test_separators_for_compact_json PASSED
+tests/test_main.py::test_post INFO:     Started server process [16]
+INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:43134 - "POST /echo_body HTTP/1.1" 200 OK
+PASSED
+tests/test_timeouts.py::test_write_timeout[trio] PASSEDINFO:     Shutting down
+INFO:     Finished server process [16]
+
+
+============================== 12 passed in 0.48s ==============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### 💬 Copilot
+
+The regression suite passed. I’m grabbing the final diff now so the patch is complete and ready to hand off.
+
+---
+
+<sub>⏱️ 50s</sub>
+
+### ✅ `bash`
+
+**Show final patch**
+
+$ cd /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo && git --no-pager diff
+
+<details>
+<summary>35 lines</summary>
+
+```diff
+diff --git a/httpx/_api.py b/httpx/_api.py
+index a663a6f..c6983f5 100644
+--- a/httpx/_api.py
++++ b/httpx/_api.py
+@@ -172,7 +172,7 @@ def request(
+     if json is not None:
+         try:
+             json_body = _json_dumps(
+-                json, ensure_ascii=False, separators=(", ", ": "),
++                json, ensure_ascii=False, separators=(",", ":"),
+                 allow_nan=False,
+             ).encode("utf-8")
+         except (TypeError, ValueError) as exc:
+@@ -252,7 +252,7 @@ def stream(
+     if json is not None:
+         try:
+             json_body = _json_dumps(
+-                json, ensure_ascii=False, separators=(", ", ": "),
++                json, ensure_ascii=False, separators=(",", ":"),
+                 allow_nan=False,
+             ).encode("utf-8")
+         except (TypeError, ValueError) as exc:
+diff --git a/httpx/_content.py b/httpx/_content.py
+index 84b76b8..6f479a0 100644
+--- a/httpx/_content.py
++++ b/httpx/_content.py
+@@ -175,7 +175,7 @@ def encode_html(html: str) -> tuple[dict[str, str], ByteStream]:
+ 
+ def encode_json(json: Any) -> tuple[dict[str, str], ByteStream]:
+     body = json_dumps(
+-        json, ensure_ascii=False, separators=(", ", ": "), allow_nan=False
++        json, ensure_ascii=False, separators=(",", ":"), allow_nan=False
+     ).encode("utf-8")
+     content_length = str(len(body))
+     content_type = "application/json"
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### 💬 Copilot
+
+Fixed the regression: JSON request bodies are compact again, so payload bytes and `Content-Length` match the pre-upgrade behavior.
+
+The root cause was explicit pretty-style JSON separators in the request encoding paths. I changed `httpx/_content.py` and the top-level JSON pre-serialization in `httpx/_api.py` from `(", ", ": ")` back to `(",", ":")`, which restores stable byte-for-byte request bodies for `json=...` requests.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>

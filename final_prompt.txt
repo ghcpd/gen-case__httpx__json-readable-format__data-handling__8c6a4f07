@@ -1,0 +1,62 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: encode/httpx
+- Local repo: /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo  (read & edit files here)
+- Docker container: bugbash-e2922d82  (test here, repo mounted at /repo)
+
+## Problem Statement
+## JSON request bodies have changed formatting after upgrade
+
+I recently upgraded httpx to the latest version and noticed that my API integration tests started failing. After some investigation, it seems like the JSON payloads being sent in POST requests now have a different format than before.
+
+Specifically, the JSON bodies seem to have extra whitespace in them that wasn't there before. My backend service does a byte-level comparison of incoming payloads for idempotency detection (it hashes the request body), and those hashes are now all different, causing requests to be treated as new instead of duplicates.
+
+I also have some snapshot tests that compare the raw bytes of outgoing requests and those are all broken now. The content length seems to have changed too, which makes sense if there's extra whitespace being added.
+
+I'm using httpx to send JSON payloads to a webhook service:
+
+```python
+import httpx
+
+response = httpx.post("https://my-api.example.com/webhook", json={"event": "user_signup", "user_id": 42})
+```
+
+The request body used to be nice and compact but now it seems like it's being formatted differently. This is causing issues because:
+
+1. My idempotency key generation (based on body hash) is broken
+2. The Content-Length header values have changed
+3. Some strict API endpoints that validate exact payload format are rejecting requests
+
+I'm running Python 3.11 on Ubuntu 22.04. I haven't changed any of my dependencies other than bumping httpx. Could this be related to a Python version change somehow? Or maybe a dependency like httpcore changed something about how it handles request bodies?
+
+This is pretty urgent for us since it's affecting production traffic. Any help would be appreciated!
+
+## Setup (if needed)
+```bash
+docker exec bugbash-e2922d82 bash -c "cd /repo && pip install -e '.[brotli,zstd]' && pip install trio trustme uvicorn"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-e2922d82 bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_async_auth_reads_response_body[asyncio] tests/client/test_auth.py::test_async_auth_reads_response_body[trio] tests/client/test_auth.py::test_sync_auth_reads_response_body tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_main.py::test_post tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-e2922d82 bash -c "cd /repo && python3 -m pytest tests/client/test_auth.py::test_async_auth_reads_response_body[asyncio] tests/client/test_auth.py::test_async_auth_reads_response_body[trio] tests/client/test_auth.py::test_sync_auth_reads_response_body tests/models/test_requests.py::test_headers tests/models/test_requests.py::test_json_encoded_data tests/models/test_requests.py::test_request_picklable tests/models/test_responses.py::test_response_json tests/test_content.py::test_json_content[asyncio] tests/test_content.py::test_json_content[trio] tests/test_content.py::test_separators_for_compact_json tests/test_main.py::test_post tests/test_timeouts.py::test_write_timeout[trio] -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_gen-case__httpx__json-readable-format__data-handling__8c6a4f07_gpt-5.4_npv4hi94/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
